@@ -39,8 +39,10 @@ export function addSourceLabel(): void {
     waitForElements(`[data-testid=tweet][tabindex="-1"] [href*="${tweetId}"] time`, element => {
         const tweet = getTweetData(element.closest("[data-testid=tweet]"))
 
+        // X does not send the source of a tweet to the web client anymore (neither in the client
+        // data nor in the GraphQL TweetResultByRestId response), so there is usually nothing to show.
         if (!tweet?.source) {
-            _logger.warn(`tweet with id ${tweetId} has no source label.`)
+            _logger.debug(`tweet with id ${tweetId} has no source label.`)
             return
         }
 
