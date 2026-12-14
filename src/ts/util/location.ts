@@ -1,5 +1,6 @@
 import { removeSearch } from "../component/navbar"
 import { addSettings, addSettingsMenuEntry, hideSettings } from "../component/page-settings"
+import { brandText } from "../component/branding"
 import { TITLE_ADJUSTMENTS } from "../constants"
 import { onModal, onPage } from "./location.page"
 import { Logger } from "./logger"
@@ -68,6 +69,12 @@ function watchTitle(): void {
         const adjustment = TITLE_ADJUSTMENTS.find(e => e.location == location.pathname)
         if (adjustment)
             changeTitle(adjustment.title)
+
+        // " / X" -> " / Twitter"
+        const title = document.querySelector("title")
+        const branded = title && brandText(title.textContent)
+        if (title && branded != title.textContent)
+            title.textContent = branded
     }
 
     new MutationObserver(apply).observe(document.head ?? document.documentElement, {
@@ -101,7 +108,7 @@ export function changeTitle(newTitle: string): void {
         return
     }
 
-    const [, prefix = "", , suffix = " / X"] = title.textContent.match(/^(\(.*?\) )?(.*?)( \/ [^/]+)?$/) ?? []
+    const [, prefix = "", , suffix = " / Twitter"] = title.textContent.match(/^(\(.*?\) )?(.*?)( \/ [^/]+)?$/) ?? []
     const newContent = `${prefix}${newTitle}${suffix}`
     if (title.textContent != newContent) {
         title.setAttribute("content-old", title.textContent)
