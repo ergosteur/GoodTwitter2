@@ -1,4 +1,4 @@
-import { addLinkClickHandler, onModal } from "../util/location.page"
+import { addLinkClickHandler, navigate, onModal } from "../util/location.page"
 import { getQuickLinks } from "./quick-links"
 import { Logger } from "../util/logger"
 import {
@@ -112,9 +112,19 @@ function addNavbar(): void {
         addBird()
 
         // handler for compose tweet button
-        let composeTweetOrig = document.querySelector<HTMLElement>("header a[href*='/compose/']")
+        // X's nav also has an "Articles" link under /compose/, so a plain href match opened
+        // the wrong composer. Use the stable test id. Dispatching a click on X's button doesn't
+        // work either: X opens the composer in-app but the browser also follows the anchor and
+        // reloads the page, so go through the router like the other links do.
         let composeTweetMock = document.querySelector<HTMLElement>(".gt2-nav .gt2-compose")
-        addClickHandlerToMockElement(composeTweetMock, composeTweetOrig)
+        composeTweetMock?.addEventListener("click", (event: MouseEvent) => {
+            if (event.ctrlKey)
+                return
+
+            event.preventDefault()
+            let orig = document.querySelector<HTMLElement>("header [data-testid=SideNav_NewTweet_Button]")
+            navigate(orig?.getAttribute("href") ?? "/compose/post")
+        })
 
         // handler for dropdown button
         document.querySelector(".gt2-toggle-navbar-dropdown")
