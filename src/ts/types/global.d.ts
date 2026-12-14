@@ -11,7 +11,18 @@ declare global {
         }
     }[]
 
+    /**
+     * Firefox content script / sandbox helper: exports a function into the page's scope.
+     * Not available (undefined) in other browsers or script managers.
+     */
+    const exportFunction: undefined | (<T extends Function>(fn: T, targetScope: object, options?: object) => T)
+
     interface Window {
+        /**
+         * Firefox only: the unwrapped page window, when accessed from a sandboxed script.
+         */
+        wrappedJSObject?: Window
+
         /**
          * Helper variable for waitForKeyElements.
          * @see waitForKeyElements

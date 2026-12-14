@@ -70,11 +70,14 @@ export default {
                     "https://twitter.com/account/access",
                 ].map(e => [e, e.replace("//twitter", "//x")]).flat(),
                 grant: [
-                    "GM_addElement"
+                    // page-realm access (history/scroll hooks), see src/ts/util/overrides.ts
+                    "unsafeWindow"
                 ],
                 connect: [
                     "api.twitter.com",
-                    "api.x.com"
+                    "api.x.com",
+                    "twitter.com",
+                    "x.com"
                 ],
                 require: [
                     `releases/download/v${pkg.version}/goodtwitter2.i18n.js`
