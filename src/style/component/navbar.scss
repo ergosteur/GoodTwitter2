@@ -92,17 +92,28 @@
             background: unset;
             border: 1px solid var(--color-gray-dark);
             border-radius: 21px;
-            height: auto;
+            box-sizing: border-box;
+            height: 34px;
             margin-bottom: 0;
+            min-height: 0;
+            // X gives the search box its own top padding and min-heights, which made it
+            // taller than the bar
+            padding-bottom: 0;
+            padding-top: 0;
             position: relative;
             right: 10px;
             transition: all .2s ease-in-out;
             width: 300px;
 
+            form div {
+                min-height: 0;
+            }
+
             input {
                 color: var(--color-text);
                 font-size: 14px;
                 height: 32px;
+                min-height: 32px;
                 padding: 8px;
             }
 
