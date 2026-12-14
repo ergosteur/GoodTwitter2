@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-ergo.2
+*released 2026-12-14*
 
 #### Changes
 - ergosteur is credited as a contributor in the userscript header (`@contributor`) and in `package.json`
