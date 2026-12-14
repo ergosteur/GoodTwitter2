@@ -3,6 +3,12 @@
     "version": "1.0.0-ergo.1",
     "description": "A try to make Twitter look good again.",
     "author": "schwarzkatz",
+    "contributors": [
+        {
+            "name": "ergosteur",
+            "url": "https://github.com/ergosteur"
+        }
+    ],
     "license": "MIT",
     "homepage": "https://github.com/ergosteur/GoodTwitter2#readme",
     "repository": {

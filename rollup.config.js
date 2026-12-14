@@ -54,6 +54,7 @@ export default {
         }),
         addUserscriptHeader({
             meta: {
+                contributor: "ergosteur",
                 "run-at": "document-body",
                 match: [
                     "https://twitter.com/*",

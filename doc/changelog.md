@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+#### Changes
+- ergosteur is credited as a contributor in the userscript header (`@contributor`) and in `package.json`
+- The readme describes this fork: what it changes, where to install it from, and the current credits and translation steps
+
 ## 1.0.0-ergo.1
 *released 2026-12-14*
 

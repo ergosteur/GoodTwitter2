@@ -13,7 +13,7 @@ It can easily be enabled via the `corepack enable` command.
 ## Steps to building
 - Clone the Repo
   ```sh
-  git clone https://github.com/Bl4Cc4t/GoodTwitter2
+  git clone https://github.com/ergosteur/GoodTwitter2
   ```
 
 - Change the directory to the repo folder
