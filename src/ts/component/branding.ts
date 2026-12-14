@@ -27,6 +27,7 @@ export function initializeBranding(): void {
         replaceXLogos()
 
     replaceBrandingTexts()
+    recolorPrimaryButtons()
 }
 
 
@@ -211,4 +212,70 @@ function replaceBrandingTexts(): void {
         attributeFilter: BRANDING_ATTRIBUTES
     })
     _logger.debug("replacing branding texts")
+}
+
+
+/**
+ * Background colors of the primary buttons (Follow, Post, ...): black in the light theme,
+ * white in the dark ones.
+ */
+const PRIMARY_BUTTON_COLORS = ["rgb(15, 20, 25)", "rgb(239, 243, 244)", "rgb(231, 233, 234)"]
+
+/**
+ * Class for primary buttons, which are shown in the accent color (twitter blue) instead.
+ */
+const PRIMARY_BUTTON_CLASS = "gt2-primary-button"
+
+
+/**
+ * Checks whether a button is a primary button and (un)marks it accordingly.
+ */
+function checkPrimaryButton(button: Element): void {
+    const height = button.getBoundingClientRect().height
+    let isPrimary = false
+
+    if (height >= 20 && height <= 70) {
+        const style = getComputedStyle(button)
+        isPrimary = PRIMARY_BUTTON_COLORS.includes(style.backgroundColor) && parseFloat(style.borderTopLeftRadius) >= 12
+    }
+
+    if (isPrimary != button.classList.contains(PRIMARY_BUTTON_CLASS))
+        button.classList.toggle(PRIMARY_BUTTON_CLASS, isPrimary)
+}
+
+
+/**
+ * Marks primary buttons so they can be recolored with the accent color via css.
+ *
+ * Buttons change their state (Follow -> Following) by changing their classes, so a class
+ * change on a button triggers another check.
+ */
+function recolorPrimaryButtons(): void {
+    const selector = "button, [role=button]"
+    const check = (node: Node) => {
+        if (node.nodeType != Node.ELEMENT_NODE)
+            return
+        const element = node as Element
+        if (element.matches(selector))
+            checkPrimaryButton(element)
+        element.querySelectorAll(selector).forEach(checkPrimaryButton)
+    }
+
+    check(document.body)
+
+    new MutationObserver(records => {
+        for (const record of records) {
+            if (record.type == "attributes") {
+                if ((record.target as Element).matches(selector))
+                    checkPrimaryButton(record.target as Element)
+            } else {
+                record.addedNodes.forEach(check)
+            }
+        }
+    }).observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"]
+    })
 }

@@ -1,0 +1,15 @@
+// Primary buttons (Follow, Post, ...) are black (light theme) or white (dark themes) on X.
+// They get marked by component/branding.ts and are shown in the accent color (twitter blue).
+.gt2-primary-button {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+
+    &,
+    * {
+        color: #fff !important;
+    }
+
+    &:hover {
+        filter: brightness(.9);
+    }
+}
