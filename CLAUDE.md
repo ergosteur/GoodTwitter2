@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+GoodTwitter 2 ("Electric Boogaloo") is a userscript (Tampermonkey/Violentmonkey) that restyles twitter.com / x.com to look like the legacy 2014-era layout. This is the **TypeScript rewrite (1.0.0-beta.x)**, which is the default branch of this fork (`ergosteur/GoodTwitter2`). The old single-file jQuery version (0.0.x) lives on the `master` branch, which is a completely different codebase. Upstream is `Bl4Cc4t/GoodTwitter2`; the git remote `upstream` points at it (`git pull upstream typescript-port`).
+
+There is no test suite and no lint script. Twitter's DOM changes often, so most breakage means a selector needs updating.
+
+## Commands
+
+The `tools/` scripts run under **Bun** (`packageManager: bun@1.2.17`); `bun` was not installed on the dev workstation when this file was written, so builds are unverified there. `doc/building.md` still says `yarn`/Node and is out of date on this point.
+
+```sh
+bun install
+bun run build                       # build:js, then i18n-add-new-strings, then build:i18n -> dist/
+bun run build:js                    # rollup -c: userscript + stylesheet only
+bun run build:js --watch            # dev loop
+bun run build:i18n                  # i18n/*.yml -> dist/goodtwitter2.i18n.js
+bun run i18n-add-new-strings        # copy keys missing from other languages out of en.yml
+bun run build:icon-maps             # icon/mapping.yml -> src/style/common/icons-*.scss + doc/icons.md table
+```
+
+Output is `dist/goodtwitter2.user.js`, `goodtwitter2.style.css` and `goodtwitter2.i18n.js` (`dist` is gitignored).
+
+### The built script does not contain its own CSS and i18n
+
+`rollup.config.js` writes a userscript header whose `@require` (i18n) and `@resource css` point at upstream's **GitHub release assets**, `releases/download/v<package.json version>/goodtwitter2.*`, not at your local build. Installing `dist/goodtwitter2.user.js` therefore runs your JS against the *released* CSS and i18n. To test local CSS or i18n, paste the built files into the script's "Externals" tab in Tampermonkey (see `doc/building.md`). `@resource emojiRegex` points at `raw.githubusercontent.com/.../master/data/emoji-regex.txt`, a stale path. The file now lives at `static/emoji-regex.txt` here.
+
+## Architecture
+
+Entry point `src/ts/main.ts` runs one IIFE, in order:
+
+1. `Settings.setAllInDom()`.
+2. `overrideFunctions()`.
+3. `initializeLocation()`.
+4. `watchForTweets()`.
+5. `initializeStyle()`.
+6. The components: `initializeInlineTranslation`, `initializeNavbar`, `initializeSidebar`, `initializeProfile`.
+7. The scroll/resize/visibility handlers.
+
+It also imports `../style/main.scss`, which Rollup extracts into the separate CSS file (see the PostCSS pipeline below).
+
+- **Settings → CSS bridge** (`util/settings.ts`): `INITIAL_SETTINGS` holds every option and its default. `Settings.set` stores it with `GM_setValue` and toggles a body class `gt2-opt-<kebab-key>` (numeric options append `-<n>`). The SCSS keys off those classes. Options named `*Sel` are bitmasks edited with `Settings.xor`, and the settings UI in `component/page-settings.ts` writes them as `data-sel` toggles. Adding an option means `INITIAL_SETTINGS`, `page-settings.ts` (the toggle HTML), the `i18n/en.yml` name and `...Desc` strings, and the SCSS.
+- **Page routing** (`util/location.ts`, `location.page.ts`, `util/overrides.ts`): Twitter is a single-page app. `overrides.ts` monkeypatches `History.pushState/replaceState` (plus a few DOM prototype methods and `window.scrollBy`, via an injected `<script>`) to call `onLocationChange`. That function sets `body[data-page-type]` (`tweet`, `home`, `search`, `settings`, `profile`, …), which the SCSS keys off. `onPage()` matches the current path against nested path objects, and `MODAL_PAGES` in `constants.ts` lists the modal routes.
+- **DOM hooks** (`util/util.ts`): `waitForElements` is a jQuery-free `waitForKeyElements` built on `MutationObserver`; it marks handled nodes with `node.alreadyFound`. `watchForElementChanges` and `watchForMultipleElementChanges` re-run a callback when a source element changes, which is how elements are cloned into the navbar, sidebars and legacy profile. Selectors lean on `data-testid` attributes, positional `:nth-child` chains and SVG `path[d^=…]` fingerprints (`getSvgSelector`).
+- **React internals** (`util/react-util.ts`): tweet and user data is read from React props via `__reactProps*` / `_reactRootContainer` (for example `getReactPropByName(el, "tweet")`), not scraped from the DOM. `navigate()` uses the root `history` prop. This is fragile across Twitter deploys.
+- **Twitter API**: `util/request.ts` (`GM_xmlhttpRequest` with the page's `ct0` CSRF cookie and the public bearer token) is only used for tweet translation now.
+- **Theming** (`style.ts`): detects the user's Twitter theme, accent colour, font size and scrollbar width, and sets `html[data-theme]` and CSS variables (`--color-raw-accent-normal`, `--font-size`, `--font-family-override`, …). The stylesheet is added with `GM_addStyle`. The old `$userColor`-style string substitution no longer exists.
+- **i18n**: `i18n/*.yml` is compiled into a global `window.i18n` (`goodtwitter2.i18n.js`, loaded by `@require`). `getLocalizedString(key)` falls back to English per key. The build strips strings tagged `# TODO translation missing!`. `en.yml` is the source of truth.
+
+### Styles and icons
+
+`src/style/main.scss` pulls in `common/`, `component/`, `page/`, `global` and `responsive`. Rollup runs it through PostCSS (`postcss-inline-svg`, the local `tools/build/postcss-plugin.svg-as-selector.js`, autoprefixer, cssnano) into a single extracted CSS file. SVGs are imported as strings through the `@icon/*` and `@/*` aliases (set in both `tsconfig.json` and `babel.config.json`), and Rollup adds `class="gt2-icon"` to them. `src/style/common/icons-2014-rosetta.scss` and `icons-2017-edge.scss` are **generated** from `icon/mapping.yml`, so edit the mapping and rerun `build:icon-maps` instead. The icon sets live under `icon/` (`2014-rosetta`, `2017-edge`, `2022`).
+
+### Compatibility
+
+Babel (`babel.config.json`) targets old browsers (Chrome 67, Firefox 60, Safari 11.1, Edge 17) and injects core-js polyfills by usage, so the bundle is large and full of `requireXxx()` wrappers. Read `src/`, not `dist/`.
+
+## Gotchas
+
+- The README still links the install URL to `master`'s `twitter.gt2eb.user.js`, and the translation instructions say to use a `dev` branch. Both are stale for this branch.
+- Version bump = `package.json` `version` (it feeds the header and the release-asset URLs) plus a `doc/changelog.md` entry.
