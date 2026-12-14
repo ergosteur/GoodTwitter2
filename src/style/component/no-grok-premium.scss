@@ -1,0 +1,41 @@
+// Removes everything related to Grok and Premium (and the "Get verified" upsell).
+//
+// Matches on stable attributes (links, test ids, aria labels) instead of the localized texts.
+// Be careful with substring matches: user handles can contain "grok" or "premium", and those end
+// up in test ids and aria labels (e.g. "UserAvatar-Container-<handle>", "Follow @<handle>").
+
+// links / menu entries / tabs (navigation, "More" menu, settings, explore, ...)
+a[href^="/i/grok" i],
+a[href^="/i/premium" i],
+a[href="/i/verified-choose"],
+a[href^="/i/verified-orgs" i],
+a[href^="/settings/premium" i],
+a[href^="/settings/grok" i],
+link[href*="os-grok"] {
+    display: none !important;
+}
+
+// test ids / aria labels
+[data-testid^="grok" i],
+[data-testid^="premium" i],
+[aria-label="Grok"],
+[aria-label="Grok actions"],
+[aria-label^="Grok " i] {
+    display: none !important;
+}
+
+// floating Grok drawer button
+[data-testid=GrokDrawer],
+[data-testid=GrokDrawerHeader] {
+    display: none !important;
+}
+
+// whole menu rows / timeline cells that only exist for a hidden link
+[role=menuitem]:has(> a[href^="/i/grok" i]),
+[role=menuitem]:has(a[href^="/i/premium" i]),
+[role=menuitem]:has(a[href="/i/verified-choose"]),
+[role=menuitem]:has(a[href^="/i/verified-orgs" i]),
+[data-testid=cellInnerDiv]:has(a[href^="/i/premium" i]),
+[data-testid=cellInnerDiv]:has(a[href="/i/verified-choose"]) {
+    display: none !important;
+}

@@ -34,7 +34,7 @@ export function initializeSidebar(): void {
     handleTrends()
     handleProfileMedia()
     handleListenLiveInSpaces()
-    handleGetVerified()
+    hidePremiumUpsells()
 
     // @option hideFollowSuggestions
     if (Settings.get("hideFollowSuggestions")) {
@@ -421,14 +421,22 @@ function handleListenLiveInSpaces() {
 }
 
 
-function handleGetVerified() {
-    const key = "get-verified"
-    waitForElements(`[data-testid=sidebarColumn] [href="/i/verified-choose"]`, e => {
-        const container = e?.closest("aside")?.parentElement
+/**
+ * Hides the Premium / "Get verified" upsell modules in the sidebar.
+ */
+function hidePremiumUpsells() {
+    const selector = [
+        `a[href^="/i/premium" i]`,
+        `[href="/i/verified-choose"]`
+    ].map(e => `[data-testid=sidebarColumn] ${e}`).join(", ")
+
+    waitForElements(selector, e => {
+        const container = e.closest("aside")?.parentElement
         if (!container)
             return
 
-        handleSidebarNotice(container, key)
+        container.classList.add("gt2-hidden")
+        _logger.debug("hid premium upsell in the sidebar")
     }, { waitOnce: false })
 }
 
