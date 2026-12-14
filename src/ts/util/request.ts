@@ -18,7 +18,7 @@ export function getRequestHeaders(
 
     return Object.assign({
         authorization: `Bearer ${PUBLIC_BEARER}`,
-        origin: "https://twitter.com",
+        origin: location.origin,
         referer: location.href,
         "x-twitter-client-language": getLanguage(),
         "x-csrf-token": csrf,
@@ -59,7 +59,7 @@ export function requestTweet(
     }
     GM_xmlhttpRequest({
         method: "GET",
-        url: getRequestURL("https://twitter.com/i/api/1.1/statuses/show.json", {
+        url: getRequestURL(`${location.origin}/i/api/1.1/statuses/show.json`, {
             id,
             tweet_mode: "extended",
             trim_user: true,
@@ -89,7 +89,7 @@ export function requestUser(screenName: string, callback: (result: TwitterApi.Us
     }
     GM_xmlhttpRequest({
         method: "GET",
-        url: getRequestURL(`https://twitter.com/i/api/graphql/jMaTS-_Ea8vh9rpKggJbCQ/UserByScreenName`, {
+        url: getRequestURL(`${location.origin}/i/api/graphql/jMaTS-_Ea8vh9rpKggJbCQ/UserByScreenName`, {
             variables: {
                 screen_name: screenName,
                 withHighlightedLabel: true
@@ -164,9 +164,9 @@ export function getTweetTranslation(
 
     GM_xmlhttpRequest({
         method: "GET",
-        url: `https://twitter.com/i/api/1.1/strato/column/None/${urlEnd}`,
+        url: `${location.origin}/i/api/1.1/strato/column/None/${urlEnd}`,
         headers: getRequestHeaders({
-            referer: `https://twitter.com/i/status/${tweetId}`
+            referer: `${location.origin}/i/status/${tweetId}`
         }),
         onload: function(res) {
             if (res.status == 200) {
@@ -204,7 +204,7 @@ export function getProfileTranslation(
 
     GM_xmlhttpRequest({
         method: "GET",
-        url: `https://twitter.com/i/api/1.1/strato/column/None/${urlEnd}`,
+        url: `${location.origin}/i/api/1.1/strato/column/None/${urlEnd}`,
         headers: getRequestHeaders(),
         onload: function(res) {
             if (res.status == 200) {
