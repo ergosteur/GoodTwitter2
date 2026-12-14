@@ -245,13 +245,15 @@
     &.gt2-update-notice {
         .gt2-sidebar-notice-content svg {
             background-color: #008000;
-            border: 3.5px solid #008000;
             border-radius: 9999px;
+            box-sizing: border-box;
+            color: #ffffff;
             fill: #ffffff;
-            height: 1.5rem;
+            height: 1.4em;
             margin-right: 5px;
-            position: absolute;
-            transform: translateY(50%);
+            padding: .25em;
+            vertical-align: middle;
+            width: 1.4em;
         }
     }
 }
