@@ -5,7 +5,7 @@ import { TITLE_ADJUSTMENTS } from "../constants"
 import { onModal, onPage } from "./location.page"
 import { Logger } from "./logger"
 import { Settings } from "./settings"
-import { enableLatestTweets } from "./timeline"
+import { enableLatestTweets, resetLatestTweetsSwitch } from "./timeline"
 import { addSourceLabel, labelMoreTweetsElement, scrollTweetUp } from "./tweet"
 import { isLoggedIn, waitForElements, watchForElementChanges } from "./util"
 
@@ -146,6 +146,10 @@ export function onLocationChange(type: string): void {
     _logger.info(`location change: [${type}] ${location.pathname}`)
 
     document.body.dataset.pagePathname = location.pathname.slice(1)
+
+    // switch to the latest tweets again the next time the home page gets visited
+    if (!onPage(["home"]) && !onModal())
+        resetLatestTweetsSwitch()
 
     // not logged in
     if (!isLoggedIn()) {

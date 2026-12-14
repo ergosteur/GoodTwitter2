@@ -9,14 +9,33 @@ const _logger = new Logger("timeline")
 
 
 /**
- * Enables the "Latest Tweets" timeline mode.
+ * Enables the "Latest Tweets" timeline mode by switching to the "Following" tab of the home
+ * timeline once per visit of the home page.
  * @option forceLatest
  */
 export function enableLatestTweets(): void {
-    if (!Settings.get("forceLatest"))
+    if (!Settings.get("forceLatest") || document.body.dataset.gt2SwitchedToLatest)
         return
 
-    waitForElements(`[data-testid=primaryColumn] > :first-child > :first-child nav [role=presentation]:nth-child(2) > [aria-selected=false]`, header => header.click())
+    waitForElements(`[data-testid=primaryColumn] [data-testid=ScrollSnap-List]`, list => {
+        const tabs = Array.from(list.querySelectorAll<HTMLElement>("[role=tab]"))
+        if (tabs.length < 2 || document.body.dataset.gt2SwitchedToLatest)
+            return
+
+        document.body.dataset.gt2SwitchedToLatest = "true"
+        if (tabs[0].getAttribute("aria-selected") == "true") {
+            tabs[1].click()
+            _logger.info("switched home timeline to the following tab")
+        }
+    })
+}
+
+
+/**
+ * Allows switching to the latest tweets again at the next visit of the home page.
+ */
+export function resetLatestTweetsSwitch(): void {
+    delete document.body.dataset.gt2SwitchedToLatest
 }
 
 
