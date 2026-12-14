@@ -216,19 +216,46 @@ function replaceBrandingTexts(): void {
 
 
 /**
- * Background colors of the primary buttons (Follow, Post, ...): black in the light theme,
- * white in the dark ones.
- */
-const PRIMARY_BUTTON_COLORS = ["rgb(15, 20, 25)", "rgb(239, 243, 244)", "rgb(231, 233, 234)"]
-
-/**
- * Class for primary buttons, which are shown in the accent color (twitter blue) instead.
+ * Class for primary buttons (Follow, Post, ...), which are shown in the accent color (twitter blue)
+ * instead of black (light theme) or white (dark themes).
  */
 const PRIMARY_BUTTON_CLASS = "gt2-primary-button"
 
 
 /**
+ * Whether the current theme is a dark one.
+ */
+function isDarkTheme(): boolean {
+    return !/^(white|light)/.test(document.documentElement.dataset.theme ?? "white")
+}
+
+
+/**
+ * Whether a computed background color is the one of a primary button: (almost) black in the light
+ * theme, (almost) white in the dark ones. Tolerant, so hover shades are included.
+ */
+function isPrimaryButtonBackground(color: string): boolean {
+    const match = color.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/)
+    if (!match)
+        return false
+
+    const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])]
+    const alpha = match[4] === undefined ? 1 : Number(match[4])
+    if (alpha < 1)
+        return false
+
+    if (r <= 60 && g <= 60 && b <= 60)
+        return true
+
+    return isDarkTheme() && r >= 225 && g >= 225 && b >= 225
+}
+
+
+/**
  * Checks whether a button is a primary button and (un)marks it accordingly.
+ *
+ * The accent color is painted with an inset box-shadow (see branding.scss), so the original
+ * background color stays readable and the result of this check is stable.
  */
 function checkPrimaryButton(button: Element): void {
     const height = button.getBoundingClientRect().height
@@ -236,7 +263,7 @@ function checkPrimaryButton(button: Element): void {
 
     if (height >= 20 && height <= 70) {
         const style = getComputedStyle(button)
-        isPrimary = PRIMARY_BUTTON_COLORS.includes(style.backgroundColor) && parseFloat(style.borderTopLeftRadius) >= 12
+        isPrimary = isPrimaryButtonBackground(style.backgroundColor) && parseFloat(style.borderTopLeftRadius) >= 12
     }
 
     if (isPrimary != button.classList.contains(PRIMARY_BUTTON_CLASS))
@@ -247,8 +274,9 @@ function checkPrimaryButton(button: Element): void {
 /**
  * Marks primary buttons so they can be recolored with the accent color via css.
  *
- * Buttons change their state (Follow -> Following) by changing their classes, so a class
- * change on a button triggers another check.
+ * Buttons change their state (Follow -> Following) by changing their classes, which makes their
+ * background color transition. So a check is done on class changes and when a background
+ * transition has finished.
  */
 function recolorPrimaryButtons(): void {
     const selector = "button, [role=button]"
@@ -258,7 +286,7 @@ function recolorPrimaryButtons(): void {
         const element = node as Element
         if (element.matches(selector))
             checkPrimaryButton(element)
-        element.querySelectorAll(selector).forEach(checkPrimaryButton)
+        element.querySelectorAll(selector).forEach(e => checkPrimaryButton(e))
     }
 
     check(document.body)
@@ -278,4 +306,9 @@ function recolorPrimaryButtons(): void {
         attributes: true,
         attributeFilter: ["class"]
     })
+
+    document.addEventListener("transitionend", event => {
+        if (event.propertyName == "background-color" && (event.target as Element).matches?.(selector))
+            checkPrimaryButton(event.target as Element)
+    }, true)
 }

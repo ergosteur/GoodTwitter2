@@ -1,8 +1,11 @@
 // Primary buttons (Follow, Post, ...) are black (light theme) or white (dark themes) on X.
 // They get marked by component/branding.ts and are shown in the accent color (twitter blue).
+//
+// The accent color is painted with an inset box-shadow instead of a background-color on purpose:
+// the original background has to stay readable for the detection in branding.ts.
 .gt2-primary-button {
-    background-color: var(--color-accent) !important;
     border-color: var(--color-accent) !important;
+    box-shadow: inset 0 0 0 999px var(--color-accent) !important;
 
     &,
     * {
