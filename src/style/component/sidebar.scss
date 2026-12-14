@@ -169,6 +169,36 @@
             }
         }
 
+        .gt2-quick-links {
+            border-top: 1px solid var(--color-gray-dark);
+            display: flex;
+            gap: 4px;
+            padding: 6px 12px 8px;
+
+            a {
+                align-items: center;
+                border-radius: 9999px;
+                color: var(--color-gray);
+                display: flex;
+                font-size: incr(13px);
+                font-weight: bold;
+                padding: 4px 8px;
+                transition: color .15s ease-in-out, background-color .15s ease-in-out;
+
+                svg {
+                    fill: currentColor;
+                    height: 1.3em;
+                    margin-right: 5px;
+                    width: 1.3em;
+                }
+
+                &:hover {
+                    background-color: var(--color-elem-sel);
+                    color: var(--color-accent);
+                }
+            }
+        }
+
         .gt2-stats {
             margin-top: calc(var(--font-increment) * -2);
             padding: 16px;

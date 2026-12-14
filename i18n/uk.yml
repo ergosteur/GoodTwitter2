@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Повідомлення
   navExplore: Пошук
   navHome: Головна
+  navLikes: Likes # TODO translation missing!
   navLists: Списки
   navNotifications: Сповіщення
   navProfile: Профіль

@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Pesan
   navExplore: Jelajahi
   navHome: Beranda
+  navLikes: Likes # TODO translation missing!
   navLists: Daftar
   navNotifications: Notifikasi
   navProfile: Profil

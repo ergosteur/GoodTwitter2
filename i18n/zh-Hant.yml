@@ -17,6 +17,7 @@ twitter-default:
   navMessages: 訊息
   navExplore: 探索
   navHome: 首頁
+  navLikes: Likes # TODO translation missing!
   navLists: 列表
   navNotifications: 通知
   navProfile: 個人資料

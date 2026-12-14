@@ -18,6 +18,7 @@ twitter-default:
   navMessages: Messages
   navExplore: Explore
   navHome: Home
+  navLikes: Likes
   navLists: Lists
   navNotifications: Notifications
   navProfile: Profile

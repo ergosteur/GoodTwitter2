@@ -212,6 +212,15 @@
                 }
             }
 
+            &.gt2-quick-link > div {
+                align-items: center;
+                display: flex;
+            }
+
+            &.gt2-quick-link svg {
+                fill: var(--color-text);
+            }
+
             &.gt2-toggle-logout {
                 color: var(--color-text);
                 padding: incr(14px);

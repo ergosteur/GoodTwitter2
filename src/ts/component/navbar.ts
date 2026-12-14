@@ -1,4 +1,5 @@
 import { addLinkClickHandler, onModal } from "../util/location.page"
+import { getQuickLinks } from "./quick-links"
 import { Logger } from "../util/logger"
 import {
     addClickHandlerToMockElement,
@@ -126,12 +127,27 @@ function addNavbar(): void {
  * Highlights the current location in the navbar.
  */
 function highlightNavbarLocation(): void {
-    document.querySelectorAll(`.gt2-nav-left > a`)
-        ?.forEach(e => e.classList.remove("active"))
-    let elem = document.querySelector(`.gt2-nav a[href^='/${location.pathname.split("/")[1]}']`)
-    if (elem) {
-        elem.classList.add("active")
-        _logger.debug("highlighted location on navbar element:", elem)
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`.gt2-nav-left > a`))
+    links.forEach(e => e.classList.remove("active"))
+
+    // match whole path segments (a plain prefix match made "/i/history" light up "/i/chat"),
+    // and prefer the most specific link
+    const path = location.pathname.replace(/\/+$/, "")
+    let best: HTMLAnchorElement | null = null
+    let bestLength = 0
+    for (const link of links) {
+        const href = link.getAttribute("href")?.replace(/\/+$/, "")
+        if (!href || href == "/")
+            continue
+        if ((path == href || path.startsWith(href + "/")) && href.length > bestLength) {
+            best = link
+            bestLength = href.length
+        }
+    }
+
+    if (best) {
+        best.classList.add("active")
+        _logger.debug("highlighted location on navbar element:", best)
     }
 }
 
@@ -278,6 +294,30 @@ function dropdownToggledHandler(): void {
             mockElem.firstElementChild.insertAdjacentHTML("beforeend", /*html*/`<span>${elem.localizedString}</span>`)
             addClickHandlerToMockElement(mockElem, origElem, () => moreMenuButton.click())
             _logger.debug(`added dropdown element with selector "${elem.selector}"`)
+        }
+
+        // likes and bookmarks, right below the profile
+        let insertAfter: Element | null = moreMenu.querySelector(`a[href="/${info.screenName}"]`)
+        for (let link of getQuickLinks()) {
+            if (moreMenu.querySelector(`a[href="${link.href}"]`))
+                continue
+
+            let html = /*html*/`
+                <a href="${link.href}" role="link" class="gt2-quick-link" data-gt2-quick-link="${link.id}">
+                  <div>${link.svg}<span>${link.label}</span></div>
+                </a>`
+            if (insertAfter)
+                insertAfter.insertAdjacentHTML("afterend", html)
+            else
+                moreMenu.insertAdjacentHTML("afterbegin", html)
+
+            let mockElem = moreMenu.querySelector<HTMLElement>(`a[data-gt2-quick-link="${link.id}"]`)
+            addLinkClickHandler(mockElem)
+            mockElem.addEventListener("click", event => {
+                if (!event.ctrlKey) moreMenuButton.click()
+            })
+            insertAfter = mockElem
+            _logger.debug(`added dropdown element for ${link.id}`)
         }
 
         // expand sections

@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Поруке
   navExplore: Истражите
   navHome: Почетна
+  navLikes: Likes # TODO translation missing!
   navLists: Листе
   navNotifications: Обавештења
   navProfile: Профил

@@ -18,6 +18,7 @@ import MoreHoriz from "@icon/2022/more-horiz.svg"
 import MoonSvg from "@icon/other/moon.svg"
 import CheckSvg from "@icon/2022/check.svg"
 import { addLinkClickHandler } from "../util/location.page"
+import { getQuickLinks } from "./quick-links"
 
 
 const _logger = new Logger("component/sidebar")
@@ -227,6 +228,11 @@ function getDashboardProfileHtml(): string {
                         </li>
                     </ul>
                 </div>
+                ${isLoggedIn() ? `
+                <div class="gt2-quick-links">
+                    ${getQuickLinks().map(l => `
+                    <a href="${l.href}" data-gt2-quick-link="${l.id}">${l.svg}<span>${l.label}</span></a>`).join("")}
+                </div>` : ""}
             </div>
         </div>`
 }

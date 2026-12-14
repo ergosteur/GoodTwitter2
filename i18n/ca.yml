@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Missatges
   navExplore: Explora
   navHome: Inici
+  navLikes: Likes # TODO translation missing!
   navLists: Llistes
   navNotifications: Notificacions
   navProfile: Perfil

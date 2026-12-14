@@ -17,6 +17,7 @@ twitter-default:
   navMessages: メッセージ
   navExplore: 話題を検索
   navHome: ホーム
+  navLikes: Likes # TODO translation missing!
   navLists: リスト
   navNotifications: 通知
   navProfile: プロフィール

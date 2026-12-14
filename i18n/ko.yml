@@ -17,6 +17,7 @@ twitter-default:
   navMessages: 쪽지
   navExplore: 탐색하기
   navHome: 홈
+  navLikes: Likes # TODO translation missing!
   navLists: 리스트
   navNotifications: 알림
   navProfile: 프로필

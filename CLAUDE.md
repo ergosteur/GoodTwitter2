@@ -57,6 +57,7 @@ Violentmonkey/Tampermonkey on Firefox run the script in an isolated sandbox. Fro
 ### Branding / feature removal
 
 - `component/branding.ts`: swaps the X logo `<path d>` for the bird (`birdIcon` option), rewrites interface strings (`brandText`: X→Twitter, Post→Tweet, Repost→Retweet, english only for the post words; user content such as tweets, bios, names, messages and inputs is skipped via `USER_CONTENT_SELECTOR`), and marks "primary" pill buttons (black, or white in dark themes) with `.gt2-primary-button`, which `component/branding.scss` paints in the accent colour with an inset `box-shadow` (not `background-color`, so the detection can keep reading X's own colour).
+- `component/quick-links.ts` supplies the Likes and Bookmarks links shown in the navbar dropdown and under the dashboard card. X removed the Bookmarks sidebar entry and moved bookmarks and likes onto one "History" page: `/i/history` (Bookmarks tab) and `/i/history/likes`. `/<user>/likes` and `/i/bookmarks` redirect there in-app. The bookmarks href is read from X's own nav when present, so a revert by X keeps working.
 - `component/no-grok-premium.scss` hides Grok and Premium/verification upsells by stable `href`/`data-testid`/`aria-label` values. Never use substring matches on test ids or labels: user handles end up in them.
 
 ### Dev loop (Firefox + Violentmonkey, no reinstall per change)

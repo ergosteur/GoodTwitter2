@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Mesaje
   navExplore: Explorează
   navHome: Pagina principală
+  navLikes: Likes # TODO translation missing!
   navLists: Liste
   navNotifications: Notificări
   navProfile: Profil

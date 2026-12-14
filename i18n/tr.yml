@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Mesajlar
   navExplore: Keşfet
   navHome: Anasayfa
+  navLikes: Likes # TODO translation missing!
   navLists: Listeler
   navNotifications: Bildirimler
   navProfile: Profil

@@ -17,6 +17,7 @@ twitter-default:
   navMessages: Tin nhắn
   navExplore: Khám phá
   navHome: Trang chủ
+  navLikes: Likes # TODO translation missing!
   navLists: Danh sách
   navNotifications: Thông báo
   navProfile: Hồ sơ
