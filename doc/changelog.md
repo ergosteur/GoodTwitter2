@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-ergo.3
+*released 2026-12-14*
 
 #### Changes
 - The Tweet button in the navbar opens the composer again. It opened "Compose Articles" (X added that link to its nav), and fixing that exposed X reloading the page for a scripted click, so it now goes through the router
