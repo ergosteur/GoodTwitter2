@@ -7,6 +7,21 @@
 
 </div>
 
+## Quick install
+
+<div align="center">
+
+[![Install GoodTwitter2](https://img.shields.io/github/v/release/ergosteur/GoodTwitter2?label=Install%20GoodTwitter2&style=for-the-badge&color=1da1f2)](https://github.com/ergosteur/GoodTwitter2/releases/latest/download/goodtwitter2.user.js)
+
+</div>
+
+1. Install a userscript manager: [Violentmonkey](https://violentmonkey.github.io/get-it/) or [Tampermonkey](https://www.tampermonkey.net/).
+2. Click the button above and confirm the installation in the tab that opens.
+3. Open [x.com](https://x.com) (or twitter.com). That's it, the script updates itself from new releases.
+
+Disable the GoodTwitter browser extension first if you have it, the two don't work together. More details are in [Installation](#installation).
+
+
 ## Content
 - [Background](#background)
 - [About this fork](#about-this-fork)
