@@ -2,6 +2,7 @@ import { Settings, SettingsKey } from "../util/settings"
 import { getLocalizedString, hasLocalizedString, waitForElements } from "../util/util"
 import Pickr from "@simonwep/pickr"
 import { Logger } from "../util/logger"
+import { pushHistoryState } from "../util/page-realm"
 import CheckSvg from "@icon/2022/check.svg"
 import ChevronRightSvg from "@icon/2022/chevron-right.svg"
 import WestSvg from "@icon/2022/west.svg"
@@ -36,7 +37,7 @@ export function addSettingsMenuEntry(): void {
             // toggle settings display
             if (menuElement) {
                 event.preventDefault()
-                window.history.pushState({}, "", menuElement.getAttribute("href"))
+                pushHistoryState(menuElement.getAttribute("href"))
                 addSettings()
             }
 

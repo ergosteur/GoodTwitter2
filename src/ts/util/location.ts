@@ -59,21 +59,25 @@ function setErrorPage(): void {
 
 /**
  * Watches the page title for changes and modifies it if necessary.
+ *
+ * The whole <head> is observed (not a single <title> node), because the site updates the title
+ * on every route change and may replace the element.
  */
 function watchTitle(): void {
-    watchForElementChanges("head title", title => {
-        if (title.textContent != title.getAttribute("content")) {
-            for (let adj of TITLE_ADJUSTMENTS) {
-                if (location.pathname == adj.location)
-                    changeTitle(adj.title)
-            }
-        }
-    }, {
-        mutationObserverOptions: {
-            attributes: false
-        }
+    const apply = () => {
+        const adjustment = TITLE_ADJUSTMENTS.find(e => e.location == location.pathname)
+        if (adjustment)
+            changeTitle(adjustment.title)
+    }
+
+    new MutationObserver(apply).observe(document.head ?? document.documentElement, {
+        childList: true,
+        subtree: true,
+        characterData: true
     })
+    apply()
 }
+
 
 function watchFavicon(): void {
     watchForElementChanges(`head [rel="shortcut icon"]:not(.gt2-favicon)`, favicon => {
@@ -86,17 +90,19 @@ function watchFavicon(): void {
 
 
 /**
- * Changes the current page title.
+ * Changes the current page title, keeping the notification counter prefix, e.g. "(3) "
+ * and the site name suffix, e.g. " / X".
  * @param newTitle the new title of the page
  */
 export function changeTitle(newTitle: string): void {
-    let title = document.querySelector("title")
+    const title = document.querySelector("title")
     if (!title) {
-        _logger.error("title element not found.")
+        _logger.debug("title element does not exist (yet)")
         return
     }
 
-    let newContent = title.textContent.replace(/(\(.*\) )?.*/, `$1${newTitle} / Twitter`)
+    const [, prefix = "", , suffix = " / X"] = title.textContent.match(/^(\(.*?\) )?(.*?)( \/ [^/]+)?$/) ?? []
+    const newContent = `${prefix}${newTitle}${suffix}`
     if (title.textContent != newContent) {
         title.setAttribute("content-old", title.textContent)
         title.textContent = newContent
@@ -110,13 +116,11 @@ export function changeTitle(newTitle: string): void {
  * Resets the page title to the last one.
  */
 export function resetTitle(): void {
-    let title = document.querySelector("title")
-    if (!title) {
-        _logger.error("title element not found.")
+    const title = document.querySelector("title")
+    if (!title)
         return
-    }
 
-    let oldContent = title.getAttribute("content-old")
+    const oldContent = title.getAttribute("content-old")
     if (oldContent) {
         title.setAttribute("content", oldContent)
         title.removeAttribute("content-old")

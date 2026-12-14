@@ -1,6 +1,6 @@
 import { MODAL_PAGES } from "../constants"
 import { Logger } from "./logger"
-import { cloneToPage } from "./page-realm"
+import { cloneToPage, pushHistoryState } from "./page-realm"
 import { getRootReactPropByName } from "./react-util"
 
 const _logger = new Logger("location.page")
@@ -64,7 +64,7 @@ export function navigate(url: string) {
             pathname: url
         }))
     } else {
-        window.history.pushState(null, null, url)
+        pushHistoryState(url)
     }
 }
 

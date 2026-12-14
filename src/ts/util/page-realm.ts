@@ -43,3 +43,16 @@ export function exportToPage<T extends Function>(fn: T): T {
 export function cloneToPage<T extends object>(obj: T): T {
     return typeof cloneInto === "function" ? cloneInto(obj, pageWindow) : obj
 }
+
+
+/**
+ * Pushes a new history entry through the *page's* history object.
+ *
+ * `window.history.pushState` from a sandboxed script calls the pristine native function and
+ * bypasses the hooks installed on the page (see `overrides.ts`), so `onLocationChange` would
+ * never run for it.
+ * @param url the url to push
+ */
+export function pushHistoryState(url: string): void {
+    pageWindow.history.pushState(null, "", url)
+}
