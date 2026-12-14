@@ -26,7 +26,7 @@ Output is `dist/goodtwitter2.user.js`, `goodtwitter2.style.css` and `goodtwitter
 
 ### The built script does not contain its own CSS and i18n
 
-`rollup.config.js` writes a userscript header whose `@require` (i18n) and `@resource css` point at upstream's **GitHub release assets**, `releases/download/v<package.json version>/goodtwitter2.*`, not at your local build. Installing `dist/goodtwitter2.user.js` therefore runs your JS against the *released* CSS and i18n. To test local CSS or i18n, paste the built files into the script's "Externals" tab in Tampermonkey (see `doc/building.md`). `@resource emojiRegex` points at `raw.githubusercontent.com/.../master/data/emoji-regex.txt`, a stale path. The file now lives at `static/emoji-regex.txt` here.
+`rollup.config.js` writes a userscript header whose `@require` (i18n) and `@resource css` point at this fork's **GitHub release assets**, `releases/download/v<package.json version>/goodtwitter2.*`, not at your local build. Installing `dist/goodtwitter2.user.js` therefore runs your JS against the *released* CSS and i18n, so a version must be released (see "Releasing") before an installed script works. To test local CSS or i18n use the dev loop below. `@updateURL`/`@downloadURL` are `releases/latest/download/goodtwitter2.user.js` (the plugin's default adds a `dist/` that can't exist on a release), and `@resource emojiRegex` is `static/emoji-regex.txt` at the version's tag.
 
 ## Architecture
 
@@ -70,6 +70,10 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 Install `http://127.0.0.1:8765/goodtwitter2.dev.user.js` once (it is a stub that fetches `dist/dev-runtime.js`, which runs the freshly built bundle with the css/i18n from `dist/` on every page load; reinstall only after a header change). After that `bun run build:js` + a page reload is enough. The runtime mirrors console output and uncaught errors into `<gt2-devlog>` on `<html>`: `[...document.querySelectorAll("gt2-devlog > i")].map(e => e.dataset.l + " " + e.textContent)`. Limitation: the runtime runs the bundle via `new Function`, which some direct page loads (e.g. `/settings/account`) block with a CSP error (`stub-error`); load `/home` first and navigate in-app instead. The real script is injected by the manager and is not affected.
 
+### Releasing
+
+The header URLs only resolve once the release exists. After bumping the version and the changelog: `bun run build`, commit and push, then `git tag v<version> && git push origin v<version>` and `gh release create v<version> dist/goodtwitter2.user.js dist/goodtwitter2.style.css dist/goodtwitter2.i18n.js --title ... --notes ...`. Keep it a normal (non-pre) release, `releases/latest` ignores pre-releases and that is what `@updateURL` uses.
+
 ### Styles and icons
 
 `src/style/main.scss` pulls in `common/`, `component/`, `page/`, `global` and `responsive`. Rollup runs it through PostCSS (`postcss-inline-svg`, the local `tools/build/postcss-plugin.svg-as-selector.js`, autoprefixer, cssnano) into a single extracted CSS file. SVGs are imported as strings through the `@icon/*` and `@/*` aliases (set in both `tsconfig.json` and `babel.config.json`), and Rollup adds `class="gt2-icon"` to them. `src/style/common/icons-2014-rosetta.scss` and `icons-2017-edge.scss` are **generated** from `icon/mapping.yml`, so edit the mapping and rerun `build:icon-maps` instead. The icon sets live under `icon/` (`2014-rosetta`, `2017-edge`, `2022`).
@@ -81,4 +85,4 @@ Babel (`babel.config.json`) targets old browsers (Chrome 67, Firefox 60, Safari 
 ## Gotchas
 
 - The README still links the install URL to `master`'s `twitter.gt2eb.user.js`, and the translation instructions say to use a `dev` branch. Both are stale for this branch.
-- Version bump = `package.json` `version` (it feeds the header and the release-asset URLs) plus a `doc/changelog.md` entry.
+- Version bump = `package.json` `version` (it feeds the header and the release-asset URLs) plus a `doc/changelog.md` entry; the update notice links to that file on this fork. The upstream-style `-beta.N` numbers are not used here, this fork's releases are `1.0.0-ergo.N`.

@@ -167,7 +167,7 @@ function getUpdateNoticeHtml(): string {
             <div class="gt2-sidebar-notice-content">
                 ${CheckSvg} ${getLocalizedString("updatedInfo").replace("$version$", `v${version}`)}<br />
                 <a
-                    href="https://github.com/Bl4Cc4t/GoodTwitter2/releases/tag/v${version}"
+                    href="https://github.com/ergosteur/GoodTwitter2/blob/typescript-port/doc/changelog.md"
                     target="_blank"
                 >
                     ${getLocalizedString("updatedInfoChangelog")}

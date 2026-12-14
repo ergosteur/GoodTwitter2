@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.0-ergo.1
+*released 2026-12-14*
+
+First release of this fork ([ergosteur/GoodTwitter2](https://github.com/ergosteur/GoodTwitter2)), based on upstream's `typescript-port` at 1.0.0-beta.5. It makes the script work on the current x.com again.
+
+#### New
+- Likes and Bookmarks links in the avatar dropdown and under the profile card in the left sidebar
+- All X branding is replaced with Twitter again: the tab title, the footer, "Post" is "Tweet", "Repost" is "Retweet" (English only), and so on. Tweets, bios, names, messages and inputs are never touched
+- The X logo is replaced with the Twitter bird everywhere, and black buttons (Tweet, Follow, ...) are Twitter blue again
+- Grok and Premium are removed: the floating Grok button, "Grok actions" on tweets, the sidebar and menu entries and the Premium and verification upsells
+
+#### Changes
+- Works with X's React 18 internals and Firefox's script sandbox (page hooks, navigation and tweet data are reached through the page's own window)
+- Tweet translation and the other API requests are sent to the page's own origin
+- "Always show latest tweets" works with the current Home tabs and no longer overrides switching back to "For you"
+- The navbar search box fits the bar again, and the navbar no longer highlights Messages on the History page
+- The floating chat button is hidden with "Hide message box", and the update notice icon is fixed
+- The page title is kept in sync again, including on the GoodTwitter2 settings page
+
+#### Known issues
+- The tweet source label ("via Twitter for iPhone") can't come back: X no longer sends it
+- "Hide More Tweets", "Always show media with content warnings" and the dark themes are untested on current X
+- `/messages` and `/i/bookmarks` are redirected by X to Chat and History. GT2's messages styling targets the old direct messages
+
 ## 1.0.0-beta.1
 *released 2023-07-30*
 

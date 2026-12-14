@@ -79,13 +79,15 @@ export default {
                     "twitter.com",
                     "x.com"
                 ],
+                // asset names on a release are flat, so no `dist/` (the plugin's default would add it)
+                downloadURL: "https://github.com/ergosteur/GoodTwitter2/releases/latest/download/goodtwitter2.user.js",
+                updateURL: "https://github.com/ergosteur/GoodTwitter2/releases/latest/download/goodtwitter2.user.js",
                 require: [
                     `releases/download/v${pkg.version}/goodtwitter2.i18n.js`
                 ],
                 resource: {
                     css: `releases/download/v${pkg.version}/goodtwitter2.style.css`,
-                    // emojiRegex: "raw/master/static/emoji-regex.txt"
-                    emojiRegex: "https://raw.githubusercontent.com/Bl4Cc4t/GoodTwitter2/master/data/emoji-regex.txt"
+                    emojiRegex: `https://raw.githubusercontent.com/ergosteur/GoodTwitter2/v${pkg.version}/static/emoji-regex.txt`
                 }
             }
         })

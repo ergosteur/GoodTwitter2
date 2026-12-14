@@ -1,15 +1,15 @@
 {
     "name": "GoodTwitter2",
-    "version": "1.0.0-beta.5",
+    "version": "1.0.0-ergo.1",
     "description": "A try to make Twitter look good again.",
     "author": "schwarzkatz",
     "license": "MIT",
-    "homepage": "https://github.com/Bl4Cc4t/GoodTwitter2#readme",
+    "homepage": "https://github.com/ergosteur/GoodTwitter2#readme",
     "repository": {
         "type": "git",
-        "url": "https://github.com/Bl4Cc4t/GoodTwitter2.git"
+        "url": "https://github.com/ergosteur/GoodTwitter2.git"
     },
-    "bugs": "https://github.com/Bl4Cc4t/GoodTwitter2/issues",
+    "bugs": "https://github.com/ergosteur/GoodTwitter2/issues",
     "keywords": [
         "twitter",
         "userscript"
