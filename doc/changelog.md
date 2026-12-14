@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-ergo.4
+*released 2026-12-14*
 
 #### New
 - The script has an icon (a white Twitter bird on blue) in the userscript manager
