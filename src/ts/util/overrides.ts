@@ -1,28 +1,13 @@
 import { GLOBAL_TOP_OFFSET } from "../constants"
 import { onLocationChange } from "./location"
-
-
-/**
- * Userscript managers (notably Violentmonkey/Tampermonkey on Firefox) run the script in an
- * isolated sandbox: changes to built-in prototypes made through `window` are invisible to the
- * page's own code. Everything the *page* has to go through (history, scrolling, DOM removal)
- * must therefore be patched on the page's window, with functions exported into the page scope.
- */
-const pageWindow: any = window.wrappedJSObject ?? (typeof unsafeWindow !== "undefined" ? unsafeWindow : window)
-
-/**
- * Makes a function callable from the page's scope (Firefox sandbox), no-op elsewhere.
- *
- * Also needed for the *original* page functions we wrap: calling those directly with the
- * sandbox's `arguments` object fails with "Permission denied to access property length".
- */
-function exportToPage<T extends Function>(fn: T): T {
-    return typeof exportFunction === "function" ? exportFunction(fn, pageWindow) : fn
-}
+import { exportToPage, pageWindow } from "./page-realm"
 
 
 /**
  * Overrides various functions to change the behavior of the site.
+ *
+ * Everything the *page* has to go through (history, scrolling, DOM removal) is patched on the
+ * page's window with functions exported into its scope, see `page-realm.ts`.
  */
 export function overrideFunctions(): void {
     // remove whitespace when inserting HTML

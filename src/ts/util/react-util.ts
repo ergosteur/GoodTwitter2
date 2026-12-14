@@ -1,94 +1,142 @@
 import { Logger } from "./logger"
+import { unwrap } from "./page-realm"
 
 
 const _logger = new Logger("react-util")
 
 
+/**
+ * Minimal shape of a React fiber node (only what is used here).
+ */
+interface Fiber {
+    memoizedProps: ReactProps | null
+    pendingProps: ReactProps | null
+    return: Fiber | null
+    child: Fiber | null
+    sibling: Fiber | null
+}
+
+
+/**
+ * How many fibers to go up / visit at most. Fiber trees on twitter are deep.
+ */
+const MAX_UP = 150
+const MAX_DOWN = 400
+
+
+/**
+ * Gets the React fiber of a DOM element (React 17+: `__reactFiber$<random>`).
+ */
+function getFiber(element: Element): Fiber | null {
+    const el = unwrap(element)
+    const key = Object.keys(el).find(e => e.startsWith("__reactFiber$"))
+    return key ? el[key] : null
+}
+
+
+/**
+ * Gets the props of a fiber.
+ */
+function getProps(fiber: Fiber): ReactProps | null {
+    const props = fiber.memoizedProps ?? fiber.pendingProps
+    return props && typeof props == "object" ? props : null
+}
+
+
+/**
+ * Searches a prop by name in the fibers of an element.
+ *
+ * Goes up the tree first (that is where components pass data like `tweet` or `user` down to the
+ * elements they render), the element's own props included. If nothing is found, searches a limited
+ * number of fibers below the element.
+ * @returns a tuple of whether the prop exists and its value
+ */
+function findProp<T>(element: Element, propName: string): [boolean, T | null] {
+    const fiber = getFiber(element)
+    if (!fiber)
+        return [false, null]
+
+    // up
+    let current: Fiber | null = fiber
+    for (let i = 0; current && i < MAX_UP; i++, current = current.return) {
+        const props = getProps(current)
+        if (props && propName in props)
+            return [true, props[propName] as T]
+    }
+
+    // down (breadth first)
+    return findPropBelow<T>(fiber, propName)
+}
+
+
+/**
+ * Breadth first search for a prop in the fibers below (and including) a start fiber.
+ */
+function findPropBelow<T>(start: Fiber, propName: string, limit = MAX_DOWN): [boolean, T | null] {
+    const queue: Fiber[] = [start]
+    for (let visited = 0; queue.length && visited < limit; visited++) {
+        const fiber = queue.shift() as Fiber
+        const props = getProps(fiber)
+        if (props && propName in props)
+            return [true, props[propName] as T]
+
+        if (fiber.child)
+            queue.push(fiber.child)
+        if (fiber.sibling)
+            queue.push(fiber.sibling)
+    }
+    return [false, null]
+}
+
+
+/**
+ * Checks whether a react prop exists for an element.
+ * @param element the DOM element
+ * @param propName the name of the prop
+ */
 export function reactPropExists(element: Element, propName: string): boolean {
-    const key = Object.keys(element).find(e => e.startsWith("__reactProps"))
-
-    if (!key)
-        _logger.error(`Element has no react props: `, element)
-
-    const reactProps = element[key] as ReactProps
-    return _getReactPropByName(reactProps, propName)[0]
+    return findProp(element, propName)[0]
 }
 
-function* recursiveComponents2(instance, element) {
-    if (instance.stateNode == element)
-        yield instance
-    if (instance.sibling)
-        yield* recursiveComponents2(instance.sibling, element)
-    if (instance.child)
-        yield* recursiveComponents2(instance.child, element)
-}
 
+/**
+ * Gets a react prop for a DOM element by its name.
+ * @param element the DOM element
+ * @param propName the name of the prop
+ * @param quiet do not log an error if the prop could not be found
+ * @returns the value of the prop or null if not found
+ */
 export function getReactPropByName<T>(element: Element, propName: string, quiet = false): T | null {
-    const key = Object.keys(element).find(e => e.startsWith("__reactProps"))
+    const [found, value] = findProp<T>(element, propName)
 
-    if (!key) {
+    if (!found && !quiet)
+        _logger.error(`Error getting react prop "${propName}" from element: `, element)
+
+    return value
+}
+
+
+/**
+ * Gets a react prop from the top of the component tree (e.g. the router history).
+ * @param propName the name of the prop
+ * @param quiet do not log an error if the prop could not be found
+ * @returns the value of the prop or null if not found
+ */
+export function getRootReactPropByName<T>(propName: string, quiet = false): T | null {
+    const root = document.querySelector("#react-root")
+    if (!root) {
         if (!quiet)
-            _logger.error(`Element has no react props: `, element)
+            _logger.error("react root not found")
         return null
     }
 
-    // @ts-ignore
-    const root = document.querySelector("#react-root")._reactRootContainer._internalRoot.current
+    // React 18 (createRoot) stores the root fiber on the container as `__reactContainer$<random>`
+    const container = unwrap(root)
+    const key = Object.keys(container).find(e => e.startsWith("__reactContainer$"))
+    const [found, value] = key ? findPropBelow<T>(container[key], propName, 5000) : [false, null]
 
-    let result: [boolean, T | null] = [false, null]
-    for (let component of recursiveComponents2(root, element)) {
-        result = _getReactPropByName<T>(component.pendingProps, propName)
-        if (result[0])
-            break
+    if (!found && !quiet)
+        _logger.error(`Error getting react prop "${propName}" from react root`, root)
 
-        result = _getReactPropByName<T>(component.props || [], propName)
-        if (result[0])
-            break
-    }
-
-    if (!result[0] && !quiet)
-        _logger.error(`Error getting react prop "${propName}" from element: `, element)
-
-    return result[1]
-}
-
-export function getRootReactPropByName<T>(propName: string, quiet = false): T | null {
-    const root = document.querySelector("#react-root")
-    // @ts-ignore
-    const component = root._reactRootContainer._internalRoot.current.child
-
-    let result: [boolean, T | null] = [false, null]
-    result = _getReactPropByName<T>(component.pendingProps, propName)
-
-    if (!result[0])
-        result = _getReactPropByName<T>(component.props || [], propName)
-
-    if (!result[0] && !quiet)
-        _logger.error(`Error getting react prop "${propName}" from element:`, root, component)
-
-    return result[1]
-}
-
-
-function _getReactPropByName<T>(reactProps: ReactProps, propName: string): [boolean, T | null] {
-    const emptyResult: [boolean, T | null] = [false, null]
-    if (!reactProps)
-        return emptyResult
-
-    if (Object.keys(reactProps).includes(propName))
-        return [true, reactProps[propName] as T]
-
-    if (!reactProps.children || typeof reactProps.children == "function")
-        return emptyResult
-
-    if (!Array.isArray(reactProps.children))
-        return _getReactPropByName<T>(reactProps.children.props, propName)
-
-    for (let e of reactProps.children.flat().filter(e => !!e) || []) {
-        const result = _getReactPropByName<T>(e.props, propName)
-        if (result[0])
-            return result
-    }
-
-    return emptyResult
+    return value
 }

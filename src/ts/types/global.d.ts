@@ -17,6 +17,12 @@ declare global {
      */
     const exportFunction: undefined | (<T extends Function>(fn: T, targetScope: object, options?: object) => T)
 
+    /**
+     * Firefox content script / sandbox helper: clones an object into the page's scope.
+     * Not available (undefined) in other browsers or script managers.
+     */
+    const cloneInto: undefined | (<T extends object>(obj: T, targetScope: object, options?: object) => T)
+
     interface Window {
         /**
          * Firefox only: the unwrapped page window, when accessed from a sandboxed script.
