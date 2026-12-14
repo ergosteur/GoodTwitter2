@@ -12,6 +12,7 @@ import { initializeSidebar } from "./component/sidebar"
 import { watchForTweets } from "./util/timeline"
 import { addResizeHandler, addScrollHandler, addVisibilityChangeHandler } from "./util/responsive"
 import { initializeProfile } from "./component/profile"
+import { initializeBranding } from "./component/branding"
 
 
 (() => {
@@ -36,6 +37,7 @@ import { initializeProfile } from "./component/profile"
 
     // styling
     initializeStyle()
+    initializeBranding()
 
     // components
     initializeInlineTranslation()

@@ -24,12 +24,10 @@
 
 }
 
-.gt2-opt-bird-icon {
-    @include svg-override("vendor/twitter-x", "vendor/twitter-bird");
-
-    #{svg-selector("vendor/twitter-x")} {
-        color: var(--color-accent);
-    }
+// X logo replaced with the twitter bird, see component/branding.ts
+.gt2-bird {
+    color: var(--color-accent);
+    fill: currentColor;
 }
 
 //.gt2-opt-edge-icons {
