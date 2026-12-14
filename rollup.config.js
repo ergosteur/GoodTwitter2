@@ -55,6 +55,7 @@ export default {
         addUserscriptHeader({
             meta: {
                 contributor: "ergosteur",
+                icon: `https://raw.githubusercontent.com/ergosteur/GoodTwitter2/v${pkg.version}/static/icon.png`,
                 "run-at": "document-body",
                 match: [
                     "https://twitter.com/*",

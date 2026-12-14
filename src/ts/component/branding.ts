@@ -94,7 +94,7 @@ const BRANDING_ATTRIBUTES = ["aria-label", "placeholder", "alt", "title"]
 function isInsideToken(text: string, offset: number, length: number): boolean {
     const before = text[offset - 1] ?? ""
     const after = text[offset + length] ?? ""
-    return /[@#\/._\-]/.test(before) || /[_\/@#]/.test(after) || (after == "." && /\w/.test(text[offset + length + 1] ?? ""))
+    return /[@#/._-]/.test(before) || /[_/@#]/.test(after) || (after == "." && /\w/.test(text[offset + length + 1] ?? ""))
 }
 
 
