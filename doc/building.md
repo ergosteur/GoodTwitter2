@@ -3,12 +3,9 @@ You can easily build the userscript yourself if you want!
 
 
 ## Requirements
-- [Node.js](https://nodejs.org) (preferably v16+)
+- [Bun](https://bun.sh)
 
-I like to use `yarn` more often these days.
-It can easily be enabled via the `corepack enable` command.
-
-`npm` should also work just fine.
+The build scripts in `tools/` run under Bun. The userscript and stylesheet alone (`rollup -c`) also build with Node, but the translation build needs Bun.
 
 ## Steps to building
 - Clone the Repo
@@ -23,17 +20,17 @@ It can easily be enabled via the `corepack enable` command.
 
 - Install all the packages
   ```sh
-  yarn install
+  bun install
   ```
 
 - Build the userscript!
   ```sh
-  yarn build
+  bun run build
   ```
 
 This should create 3 files in the `dist` directory.
 
-For developing, the command `yarn build:js --watch` is very helpful.
+For developing, the command `bun run build:js --watch` is very helpful. `CLAUDE.md` describes a dev loop that reloads your local build on every page load without reinstalling the script.
 
 ## Output files
 
@@ -49,7 +46,7 @@ This is the internationalization file which contains localized versions of the s
 ## Installation
 Just add the script manually to your userscript manager.
 
-In order to use a modified stylesheet & i18n file, you need to manually change the content of the external files loaded by the script manager.
+The script does not contain its own stylesheet and i18n file: its header points at the files of this fork's release with the same version (`releases/download/v<version>/`). In order to use a modified stylesheet & i18n file, you need to manually change the content of the external files loaded by the script manager.
 
 Currently, this can only be done with Tampermonkey.
 

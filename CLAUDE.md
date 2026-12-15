@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-GoodTwitter 2 ("Electric Boogaloo") is a userscript (Tampermonkey/Violentmonkey) that restyles twitter.com / x.com to look like the legacy 2014-era layout. This is the **TypeScript rewrite (1.0.0-beta.x)**, which is the default branch of this fork (`ergosteur/GoodTwitter2`). The old single-file jQuery version (0.0.x) lives on the `master` branch, which is a completely different codebase. Upstream is `Bl4Cc4t/GoodTwitter2`; the git remote `upstream` points at it (`git pull upstream typescript-port`).
+GoodTwitter 2 ("Electric Boogaloo") is a userscript (Tampermonkey/Violentmonkey) that restyles twitter.com / x.com to look like the legacy 2014-era layout. This is the **TypeScript rewrite** (upstream's `1.0.0-beta.N`; this fork's releases are `1.0.0-ergo.N`), which is the default branch of this fork (`ergosteur/GoodTwitter2`). The old single-file jQuery version (0.0.x) lives on the `master` branch, which is a completely different codebase. Upstream is `Bl4Cc4t/GoodTwitter2`; the git remote `upstream` points at it (`git pull upstream typescript-port`).
 
-There is no test suite and no lint script. Twitter's DOM changes often, so most breakage means a selector needs updating.
+There is no test suite and no lint script. Twitter's DOM changes often, so most breakage means a selector needs updating. ESLint is not set up (no config, no TypeScript parser). A one-off run with typescript-eslint's recommended rules found no real bugs, only style noise (`prefer-const`, `no-explicit-any`) and deliberate `arguments` use in `util/overrides.ts`. ESLint ignores files outside its config's folder, so to rerun it install `eslint` and `typescript-eslint` in a scratch folder and lint a copy of `src/ts`.
 
 ## Commands
 
-The `tools/` scripts run under **Bun** (`packageManager: bun@1.2.17`); `bun` was not installed on the dev workstation when this file was written, so builds are unverified there. `doc/building.md` still says `yarn`/Node and is out of date on this point.
+The `tools/` scripts run under **Bun** (`packageManager: bun@1.2.17`; Bun 1.4.5 works). `~/.bun/bin` is not on `PATH` in non-login shells, so use `export PATH="$HOME/.bun/bin:$PATH"`. The rollup build alone (`bun run build:js`) also works under Node via `npx rollup -c`.
 
 ```sh
 bun install
@@ -72,7 +72,7 @@ Install `http://127.0.0.1:8765/goodtwitter2.dev.user.js` once (it is a stub that
 
 ### Releasing
 
-The header URLs only resolve once the release exists. After bumping the version and the changelog: `bun run build`, commit and push, then `git tag v<version> && git push origin v<version>` and `gh release create v<version> dist/goodtwitter2.user.js dist/goodtwitter2.style.css dist/goodtwitter2.i18n.js --title ... --notes ...`. Keep it a normal (non-pre) release, `releases/latest` ignores pre-releases and that is what `@updateURL` uses.
+The header URLs only resolve once the release exists. After bumping the version and the changelog: `bun run build`, commit and push, then `git tag v<version> && git push origin v<version>` and `gh release create v<version> dist/goodtwitter2.user.js dist/goodtwitter2.style.css dist/goodtwitter2.i18n.js --title ... --notes ...`. Keep it a normal (non-pre) release, `releases/latest` ignores pre-releases and that is what `@updateURL` uses. The header's `@icon` and `@resource emojiRegex` are raw URLs at the version's tag (`static/icon.png`, `static/emoji-regex.txt`), so they only resolve once the tag is pushed. A GitHub login without the `workflow` scope can't create the tag through `gh release create`: push the tag with git first and use `--verify-tag`.
 
 ### Styles and icons
 
@@ -84,5 +84,4 @@ Babel (`babel.config.json`) targets old browsers (Chrome 67, Firefox 60, Safari 
 
 ## Gotchas
 
-- The README still links the install URL to `master`'s `twitter.gt2eb.user.js`, and the translation instructions say to use a `dev` branch. Both are stale for this branch.
 - Version bump = `package.json` `version` (it feeds the header and the release-asset URLs) plus a `doc/changelog.md` entry; the update notice links to that file on this fork. The upstream-style `-beta.N` numbers are not used here, this fork's releases are `1.0.0-ergo.N`.

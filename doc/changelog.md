@@ -31,6 +31,7 @@ First release of this fork ([ergosteur/GoodTwitter2](https://github.com/ergosteu
 - Grok and Premium are removed: the floating Grok button, "Grok actions" on tweets, the sidebar and menu entries and the Premium and verification upsells
 
 #### Changes
+- The script installs and updates itself from this fork's releases instead of upstream's
 - Works with X's React 18 internals and Firefox's script sandbox (page hooks, navigation and tweet data are reached through the page's own window)
 - Tweet translation and the other API requests are sent to the page's own origin
 - "Always show latest tweets" works with the current Home tabs and no longer overrides switching back to "For you"
